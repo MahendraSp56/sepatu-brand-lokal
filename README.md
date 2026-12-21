@@ -1,6 +1,6 @@
 # Galeri Sepatu Lokal
 
-Proyek akhir Pemrograman Web Dasar (A12.76305), dikerjakan mulai minggu 13. Web ini galeri jual beli sepatu buatan perajin lokal. Pembeli memasukkan beberapa sepatu ke keranjang lalu mengirim satu pesanan; PHP memeriksa ulang setiap sepatu dan menghitung totalnya dari harga di database. Pengelola masuk dengan username dan password untuk menambah, mengubah, dan menghapus sepatu serta memproses pesanan.
+Web ini galeri jual beli sepatu buatan perajin lokal. Pembeli memasukkan beberapa sepatu ke keranjang lalu mengirim satu pesanan; PHP memeriksa ulang setiap sepatu dan menghitung totalnya dari harga di database. Pengelola masuk dengan username dan password untuk menambah, mengubah, dan menghapus sepatu serta memproses pesanan.
 
 ## Identitas
 
