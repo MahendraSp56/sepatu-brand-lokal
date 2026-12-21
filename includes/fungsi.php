@@ -7,7 +7,8 @@ const UKURAN_TERKECIL = 35;
 const UKURAN_TERBESAR = 46;
 const HARGA_TERENDAH = 10000;
 const HARGA_TERTINGGI = 5000000;
-const JUMLAH_MAKS = 5;
+const JUMLAH_MAKS = 5;             // pasang per ukuran di keranjang
+const KERANJANG_MAKS_BARIS = 10;   // sepatu-ukuran berbeda dalam satu keranjang
 const FOTO_MAKS_BYTE = 2 * 1024 * 1024; // 2 MB
 
 // Mengamankan teks sebelum dicetak ke HTML, sama seperti proses.php di buku tamu.

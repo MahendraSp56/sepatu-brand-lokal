@@ -25,7 +25,7 @@ if (!$sepatu) {
     exit("Sepatu tidak ditemukan.");
 }
 
-// Pesanan lama tetap tersimpan: id_sepatu-nya menjadi NULL, nama sepatu sudah disalin di nota.
+// Pesanan lama tetap tersimpan: id_sepatu di pesanan_item menjadi NULL, nama dan harga sudah disalin di nota.
 $db->prepare("DELETE FROM sepatu WHERE id = ?")->execute([$id]);
 hapusFoto($sepatu["foto"]);
 

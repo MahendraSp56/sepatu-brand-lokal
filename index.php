@@ -2,6 +2,7 @@
 // Beranda: pengantar, sepatu terbaru sebagai unggulan, kategori, sepatu baru masuk, dan cara memesan.
 require __DIR__ . "/includes/koneksi.php";
 require __DIR__ . "/includes/fungsi.php";
+require __DIR__ . "/includes/sesi.php";
 
 $terbaru = $db->query("SELECT * FROM sepatu ORDER BY dibuat_pada DESC, id DESC LIMIT 4")->fetchAll();
 $unggulan = $terbaru[0] ?? null;
@@ -81,8 +82,8 @@ require __DIR__ . "/includes/header.php";
 <section class="container blok">
   <h2 class="blok-judul">Cara memesan</h2>
   <ol class="langkah">
-    <li><strong>Pilih sepatu dan ukuran.</strong> Hanya ukuran yang tersedia untuk model itu yang bisa dipilih.</li>
-    <li><strong>Isi nama, nomor WhatsApp, dan jumlah.</strong> Perkiraan total muncul sebelum pesanan dikirim.</li>
+    <li><strong>Pilih sepatu dan ukuran.</strong> Hanya ukuran yang tersedia untuk model itu yang bisa dimasukkan ke keranjang.</li>
+    <li><strong>Buka keranjang.</strong> Atur jumlah tiap sepatu, lalu isi nama dan nomor WhatsApp.</li>
     <li><strong>Tunggu kabar dari penjual.</strong> Penjual menghubungi lewat WhatsApp untuk pembayaran dan pengiriman.</li>
   </ol>
 </section>

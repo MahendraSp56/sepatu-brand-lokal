@@ -1,46 +1,40 @@
 <?php
-// Menerima pesanan dari form di detail.php, memeriksa ulang, menghitung total,
-// menyimpan ke tabel pesanan, lalu membalas dengan nota.
+// Menerima data pemesan dari halaman keranjang, memeriksa ulang setiap sepatu di keranjang,
+// menghitung total, menyimpan ke tabel pesanan dan pesanan_item, lalu membalas dengan nota.
 require __DIR__ . "/includes/koneksi.php";
 require __DIR__ . "/includes/fungsi.php";
+require __DIR__ . "/includes/sesi.php";
+require __DIR__ . "/includes/keranjang.php";
 
 // 1. Hanya menerima kiriman form (POST).
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     header("Allow: POST");
     http_response_code(405);
-    exit("Gunakan form pesanan di halaman detail sepatu.");
+    exit("Gunakan form di halaman keranjang.");
 }
 
-// 2. Ambil isian berdasarkan atribut name di form.
-$idSepatu = $_POST["id_sepatu"] ?? "";
+// 2. Ambil isian berdasarkan atribut name di form keranjang.php.
 $nama = $_POST["nama"] ?? "";
 $whatsapp = $_POST["whatsapp"] ?? "";
-$ukuran = $_POST["ukuran"] ?? "";
-$jumlah = $_POST["jumlah"] ?? "";
-
-if (!is_string($idSepatu) || !is_string($nama) || !is_string($whatsapp) ||
-    !is_string($ukuran) || !is_string($jumlah)) {
+if (!is_string($nama) || !is_string($whatsapp)) {
     http_response_code(400);
     exit("Semua isian harus berupa teks.");
 }
 
-// 3. Rapikan dan periksa setiap isian. Kesalahan dikumpulkan di $errors.
+// 3. Rapikan dan periksa. Isi pesanan diambil dari keranjang di sesi, harganya dari database,
+// jadi pembeli tidak bisa mengubah harga lewat browser.
 $nama = trim($nama);
 $whatsapp = trim($whatsapp);
-$idSepatu = angka($idSepatu);
-$ukuran = angka($ukuran);
-$jumlah = angka($jumlah);
+$barang = isiKeranjang($db);
 $errors = [];
 
-// Harga diambil dari database, bukan dari browser, supaya tidak bisa diubah pembeli.
-$sepatu = false;
-if (is_int($idSepatu)) {
-    $stmt = $db->prepare("SELECT * FROM sepatu WHERE id = ?");
-    $stmt->execute([$idSepatu]);
-    $sepatu = $stmt->fetch();
+if (!$barang) {
+    $errors[] = "Keranjang masih kosong. Pilih sepatu di katalog dulu.";
 }
-if (!$sepatu) {
-    $errors[] = "Sepatu yang dipesan tidak ditemukan.";
+foreach ($barang as $b) {
+    if ($b["masalah"] !== "") {
+        $errors[] = $b["masalah"];
+    }
 }
 if ($nama === "" || mb_strlen($nama, "UTF-8") > 60) {
     $errors[] = "Nama wajib diisi, maksimal 60 karakter.";
@@ -48,33 +42,44 @@ if ($nama === "" || mb_strlen($nama, "UTF-8") > 60) {
 if (preg_match('/^[0-9]{10,13}$/', $whatsapp) !== 1) {
     $errors[] = "Nomor WhatsApp harus 10–13 angka.";
 }
-if ($sepatu && (!is_int($ukuran) || $ukuran < (int) $sepatu["ukuran_min"] || $ukuran > (int) $sepatu["ukuran_maks"])) {
-    $errors[] = "Ukuran tidak tersedia. Pilih ukuran " . teksUkuran($sepatu) . ".";
-}
-if (!is_int($jumlah) || $jumlah < 1 || $jumlah > JUMLAH_MAKS) {
-    $errors[] = "Jumlah harus 1 sampai " . JUMLAH_MAKS . " pasang.";
-}
 
-// 4. Gagal: status 422. Lolos: hitung total, simpan, lalu tampilkan nota.
+// 4. Gagal: status 422. Lolos: simpan dalam satu transaksi, kosongkan keranjang, tampilkan nota.
 if ($errors) {
     http_response_code(422);
+    $_SESSION["pemesan"] = ["nama" => $nama, "whatsapp" => $whatsapp];
 } else {
-    $hargaSatuan = (int) $sepatu["harga"];
-    $total = $hargaSatuan * $jumlah; // aturan utama: total = harga × jumlah
+    $total = 0;
+    foreach ($barang as $b) {
+        $total += $b["subtotal"]; // aturan utama: subtotal = harga × jumlah, total = jumlah semua subtotal
+    }
+
+    $db->beginTransaction();
+    $stmt = $db->prepare("INSERT INTO pesanan (nama_pembeli, whatsapp, total) VALUES (?, ?, ?)");
+    $stmt->execute([$nama, $whatsapp, $total]);
+    $idPesanan = (int) $db->lastInsertId();
 
     $stmt = $db->prepare(
-        "INSERT INTO pesanan (id_sepatu, nama_sepatu, nama_pembeli, whatsapp, ukuran, jumlah, harga_satuan, total)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+        "INSERT INTO pesanan_item (id_pesanan, id_sepatu, nama_sepatu, ukuran, jumlah, harga_satuan, subtotal)
+         VALUES (?, ?, ?, ?, ?, ?, ?)"
     );
-    $stmt->execute([$sepatu["id"], $sepatu["nama"], $nama, $whatsapp, $ukuran, $jumlah, $hargaSatuan, $total]);
+    foreach ($barang as $b) {
+        $s = $b["sepatu"];
+        $stmt->execute([$idPesanan, $s["id"], $s["nama"], $b["ukuran"], $b["jumlah"], $s["harga"], $b["subtotal"]]);
+    }
+    $db->commit();
+
+    unset($_SESSION["keranjang"], $_SESSION["pemesan"]);
 
     $stmt = $db->prepare("SELECT * FROM pesanan WHERE id = ?");
-    $stmt->execute([(int) $db->lastInsertId()]);
+    $stmt->execute([$idPesanan]);
     $pesanan = $stmt->fetch();
+    $stmt = $db->prepare("SELECT * FROM pesanan_item WHERE id_pesanan = ? ORDER BY id");
+    $stmt->execute([$idPesanan]);
+    $item = $stmt->fetchAll();
 }
 
 $judul = $errors ? "Periksa pesanan" : "Nota " . nomorPesanan((int) $pesanan["id"]);
-$aktif = "katalog";
+$aktif = "keranjang";
 require __DIR__ . "/includes/header.php";
 ?>
 <div class="container">
@@ -87,23 +92,35 @@ require __DIR__ . "/includes/header.php";
           <li><?= e($error) ?></li>
         <?php endforeach; ?>
       </ul>
-      <?php if ($sepatu): ?>
-        <a class="btn btn-kulit" href="detail.php?id=<?= (int) $sepatu["id"] ?>">Kembali ke form pesanan</a>
+      <?php if ($barang): ?>
+        <a class="btn btn-kulit" href="keranjang.php">Kembali ke keranjang</a>
       <?php else: ?>
-        <a class="btn btn-kulit" href="katalog.php">Kembali ke katalog</a>
+        <a class="btn btn-kulit" href="katalog.php">Buka katalog</a>
       <?php endif; ?>
     <?php else: ?>
       <p class="nota-status">Pesanan diterima</p>
       <h1 class="halaman-judul">Nota <?= e(nomorPesanan((int) $pesanan["id"])) ?></h1>
       <p>Terima kasih, <?= e($pesanan["nama_pembeli"]) ?>. Penjual akan menghubungi <?= e($pesanan["whatsapp"]) ?> lewat WhatsApp untuk konfirmasi dan pembayaran.</p>
       <table class="table nota-tabel">
+        <thead>
+          <tr>
+            <th scope="col">Sepatu</th>
+            <th scope="col" class="text-end">Jumlah × harga</th>
+            <th scope="col" class="text-end">Subtotal</th>
+          </tr>
+        </thead>
         <tbody>
-          <tr><th scope="row">Sepatu</th><td><?= e($pesanan["nama_sepatu"]) ?></td></tr>
-          <tr><th scope="row">Pembuat</th><td><?= e($sepatu["pembuat"]) ?></td></tr>
-          <tr><th scope="row">Ukuran</th><td><?= (int) $pesanan["ukuran"] ?></td></tr>
-          <tr><th scope="row">Jumlah</th><td><?= (int) $pesanan["jumlah"] ?> pasang</td></tr>
-          <tr><th scope="row">Harga satuan</th><td><?= rupiah((int) $pesanan["harga_satuan"]) ?></td></tr>
-          <tr class="nota-total"><th scope="row">Total</th><td><?= rupiah((int) $pesanan["total"]) ?></td></tr>
+          <?php foreach ($item as $i): ?>
+            <tr class="nota-baris">
+              <td><?= e($i["nama_sepatu"]) ?><br><span class="small text-secondary">Ukuran <?= (int) $i["ukuran"] ?></span></td>
+              <td class="text-end text-nowrap"><?= (int) $i["jumlah"] ?> × <?= rupiah((int) $i["harga_satuan"]) ?></td>
+              <td class="text-end text-nowrap"><?= rupiah((int) $i["subtotal"]) ?></td>
+            </tr>
+          <?php endforeach; ?>
+          <tr class="nota-total">
+            <th scope="row" colspan="2">Total</th>
+            <td class="text-end text-nowrap"><?= rupiah((int) $pesanan["total"]) ?></td>
+          </tr>
         </tbody>
       </table>
       <p class="small text-secondary">Dicatat <?= e(teksWaktu($pesanan["dibuat_pada"])) ?>, status <?= e($pesanan["status"]) ?>.</p>

@@ -9,8 +9,11 @@ $aktif = $aktif ?? "";
 $menu = [
     "beranda" => ["Beranda", "index.php"],
     "katalog" => ["Katalog", "katalog.php"],
+    "keranjang" => ["Keranjang", "keranjang.php"],
     "pengelola" => ["Pengelola", "admin/index.php"],
 ];
+// Angka di menu Keranjang. Halaman yang memakai header ini sudah memuat includes/sesi.php.
+$isiKeranjang = function_exists("jumlahKeranjang") ? jumlahKeranjang() : 0;
 ?>
 <!doctype html>
 <html lang="id">
@@ -36,7 +39,8 @@ $menu = [
         <?php foreach ($menu as $kunci => [$teks, $alamat]): ?>
           <li class="nav-item">
             <a class="nav-link<?= $aktif === $kunci ? " active" : "" ?>" href="<?= $base . $alamat ?>"
-               <?= $aktif === $kunci ? 'aria-current="page"' : "" ?>><?= $teks ?></a>
+               <?= $aktif === $kunci ? 'aria-current="page"' : "" ?>><?= $teks ?><?php if ($kunci === "keranjang" && $isiKeranjang > 0): ?>
+                <span class="angka-keranjang"><?= $isiKeranjang ?><span class="visually-hidden"> pasang</span></span><?php endif; ?></a>
           </li>
         <?php endforeach; ?>
       </ul>

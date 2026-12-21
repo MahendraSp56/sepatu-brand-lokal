@@ -2,6 +2,7 @@
 // Katalog: semua sepatu dalam bentuk kartu. Filter kategori dikirim lewat alamat, misalnya katalog.php?kategori=Sneakers
 require __DIR__ . "/includes/koneksi.php";
 require __DIR__ . "/includes/fungsi.php";
+require __DIR__ . "/includes/sesi.php";
 
 $kategori = $_GET["kategori"] ?? "";
 if (!is_string($kategori) || !in_array($kategori, KATEGORI, true)) {

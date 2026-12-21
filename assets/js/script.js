@@ -1,8 +1,8 @@
 // Interaksi kecil di browser. Semua aturan tetap diperiksa ulang oleh PHP di server,
 // jadi aplikasi tetap berjalan walaupun JavaScript dimatikan.
 
-// 1. Pratinjau total di halaman detail: harga × jumlah.
-const formPesan = document.querySelector(".form-pesan");
+// 1. Pratinjau subtotal di halaman detail: harga × jumlah.
+const formPesan = document.querySelector("form[data-harga]");
 if (formPesan) {
   const harga = Number(formPesan.dataset.harga);
   const inputJumlah = formPesan.querySelector("#jumlah");

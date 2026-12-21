@@ -1,5 +1,5 @@
 <?php
-// Daftar pesanan masuk. Pengelola bisa mengubah status atau menghapus pesanan.
+// Daftar pesanan masuk beserta isi tiap pesanan. Pengelola bisa mengubah status atau menghapus pesanan.
 require __DIR__ . "/../includes/koneksi.php";
 require __DIR__ . "/../includes/fungsi.php";
 require __DIR__ . "/../includes/sesi.php";
@@ -7,6 +7,12 @@ wajibMasuk();
 
 $daftar = $db->query("SELECT * FROM pesanan ORDER BY dibuat_pada DESC, id DESC")->fetchAll();
 $nilaiTotal = array_sum(array_map("intval", array_column($daftar, "total")));
+
+// Isi pesanan dikelompokkan per nomor pesanan.
+$isi = [];
+foreach ($db->query("SELECT * FROM pesanan_item ORDER BY id") as $item) {
+    $isi[(int) $item["id_pesanan"]][] = $item;
+}
 
 $pesanInfo = [
     "status" => "Status pesanan diperbarui.",
@@ -31,7 +37,7 @@ require __DIR__ . "/../includes/header.php";
   <?php endif; ?>
 
   <?php if (!$daftar): ?>
-    <div class="kosong">Belum ada pesanan. Pesanan dari halaman detail sepatu akan muncul di sini.</div>
+    <div class="kosong">Belum ada pesanan. Pesanan yang dikirim dari halaman Keranjang akan muncul di sini.</div>
   <?php else: ?>
     <div class="table-responsive tabel-wadah">
       <table class="table align-middle mb-0">
@@ -40,9 +46,7 @@ require __DIR__ . "/../includes/header.php";
             <th scope="col" class="ps-3">Nomor</th>
             <th scope="col">Waktu</th>
             <th scope="col">Pemesan</th>
-            <th scope="col">Sepatu</th>
-            <th scope="col">Ukuran</th>
-            <th scope="col">Jumlah</th>
+            <th scope="col">Isi pesanan</th>
             <th scope="col" class="text-end">Total</th>
             <th scope="col">Status</th>
             <th scope="col" class="text-end pe-3">Aksi</th>
@@ -59,14 +63,19 @@ require __DIR__ . "/../includes/header.php";
                 <a class="small" href="<?= e(tautanWhatsApp($p["whatsapp"])) ?>" target="_blank" rel="noopener"><?= e($p["whatsapp"]) ?></a>
               </td>
               <td>
-                <?php if ($p["id_sepatu"] !== null): ?>
-                  <a href="../detail.php?id=<?= (int) $p["id_sepatu"] ?>"><?= e($p["nama_sepatu"]) ?></a>
-                <?php else: ?>
-                  <?= e($p["nama_sepatu"]) ?> <span class="small text-secondary">(sudah dihapus)</span>
-                <?php endif; ?>
+                <ul class="isi-pesanan">
+                  <?php foreach ($isi[(int) $p["id"]] ?? [] as $i): ?>
+                    <li>
+                      <?php if ($i["id_sepatu"] !== null): ?>
+                        <a href="../detail.php?id=<?= (int) $i["id_sepatu"] ?>"><?= e($i["nama_sepatu"]) ?></a>
+                      <?php else: ?>
+                        <?= e($i["nama_sepatu"]) ?> <span class="text-secondary">(sudah dihapus)</span>
+                      <?php endif; ?>
+                      <span class="text-secondary">ukuran <?= (int) $i["ukuran"] ?> × <?= (int) $i["jumlah"] ?></span>
+                    </li>
+                  <?php endforeach; ?>
+                </ul>
               </td>
-              <td><?= (int) $p["ukuran"] ?></td>
-              <td><?= (int) $p["jumlah"] ?></td>
               <td class="text-end text-nowrap"><?= rupiah((int) $p["total"]) ?></td>
               <td>
                 <form class="d-flex gap-1" action="pesanan-aksi.php" method="post">

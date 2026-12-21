@@ -213,6 +213,37 @@ legend.form-label { float: none; font-size: 1rem; }
 
 .form-masuk { max-width: 440px; margin: 0 auto; }
 
+/* Angka di menu Keranjang */
+.angka-keranjang {
+  display: inline-block; min-width: 1.5em; margin-left: 4px; padding: 0 6px; border-radius: 999px;
+  background: var(--gs-benang); color: var(--gs-karet); font-size: .8rem; font-weight: 700; text-align: center;
+}
+
+/* Keranjang */
+.daftar-keranjang { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: 12px; }
+.baris-keranjang {
+  display: grid; grid-template-columns: 96px 1fr; gap: 10px 16px; align-items: start;
+  background: #fff; border: 1px solid var(--gs-garis); border-radius: 10px; padding: 14px;
+}
+.thumb-keranjang { display: block; width: 96px; height: 72px; object-fit: cover; border: 1px solid var(--gs-garis); border-radius: 6px; }
+.thumb-kosong { background: repeating-linear-gradient(135deg, #f4f5f1 0 6px, #eceee8 6px 12px); }
+.baris-info p { margin: 0; }
+.baris-nama { font-family: var(--gs-judul); font-weight: 700; font-size: 1.35rem; line-height: 1.15; }
+.baris-nama a { color: inherit; }
+.baris-rinci { font-size: .9rem; color: var(--gs-redup); }
+.baris-masalah { margin: 6px 0 0; font-size: .9rem; font-weight: 600; color: #a1271d; }
+.baris-aksi { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.input-jumlah { width: 4.5rem; }
+.baris-subtotal { grid-column: 1 / -1; margin: 0; font-family: var(--gs-judul); font-weight: 700; font-size: 1.35rem; text-align: right; }
+@media (min-width: 768px) {
+  .baris-keranjang { grid-template-columns: 96px 1fr auto; }
+  .baris-aksi { grid-column: 2; }
+  .baris-subtotal { grid-column: 3; grid-row: 1; }
+}
+.isi-pesanan { list-style: none; padding: 0; margin: 0; font-size: .9rem; }
+.nota-tabel thead th { width: auto; font-size: .85rem; }
+.nota-tabel thead th:first-child { width: 50%; }
+
 .kosong { padding: 24px; text-align: center; background: #fff; border: 1px dashed #b9beb4; border-radius: 10px; }
 
 /* Kaki halaman */

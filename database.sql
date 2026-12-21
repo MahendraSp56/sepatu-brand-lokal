@@ -1,12 +1,13 @@
 -- Database Galeri Sepatu Lokal
 -- Cara pakai di XAMPP: buka http://localhost/phpmyadmin, pilih tab Import,
 -- pilih berkas ini, lalu klik Import (atau Go).
--- Mengimpor ulang berkas ini akan mengembalikan data contoh dan menghapus semua pesanan.
+-- Mengimpor ulang berkas ini akan mengembalikan data contoh, akun admin, dan menghapus semua pesanan.
 
 CREATE DATABASE IF NOT EXISTS galeri_sepatu
   CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE galeri_sepatu;
 
+DROP TABLE IF EXISTS pesanan_item;
 DROP TABLE IF EXISTS pesanan;
 DROP TABLE IF EXISTS sepatu;
 DROP TABLE IF EXISTS pengguna;
@@ -39,24 +40,35 @@ CREATE TABLE sepatu (
   PRIMARY KEY (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Satu baris = satu pesanan dari pembeli.
+-- Satu baris = satu pesanan (satu nota) dari pembeli.
+CREATE TABLE pesanan (
+  id           INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  nama_pembeli VARCHAR(60)  NOT NULL,
+  whatsapp     VARCHAR(13)  NOT NULL,
+  total        INT UNSIGNED NOT NULL,                      -- jumlah semua subtotal
+  status       VARCHAR(10)  NOT NULL DEFAULT 'Baru',       -- Baru, Diproses, Selesai
+  dibuat_pada  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Satu baris = satu sepatu dengan satu ukuran di dalam pesanan.
 -- nama_sepatu dan harga_satuan disalin saat memesan, jadi nota tetap utuh
 -- walaupun sepatunya kemudian diubah atau dihapus pengelola.
-CREATE TABLE pesanan (
+CREATE TABLE pesanan_item (
   id           INT UNSIGNED     NOT NULL AUTO_INCREMENT,
+  id_pesanan   INT UNSIGNED     NOT NULL,
   id_sepatu    INT UNSIGNED     NULL,
   nama_sepatu  VARCHAR(60)      NOT NULL,
-  nama_pembeli VARCHAR(60)      NOT NULL,
-  whatsapp     VARCHAR(13)      NOT NULL,
   ukuran       TINYINT UNSIGNED NOT NULL,
-  jumlah       TINYINT UNSIGNED NOT NULL,            -- 1 sampai 5 pasang
+  jumlah       TINYINT UNSIGNED NOT NULL,                  -- 1 sampai 5 pasang
   harga_satuan INT UNSIGNED     NOT NULL,
-  total        INT UNSIGNED     NOT NULL,            -- harga_satuan x jumlah
-  status       VARCHAR(10)      NOT NULL DEFAULT 'Baru',     -- Baru, Diproses, Selesai
-  dibuat_pada  DATETIME         NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  subtotal     INT UNSIGNED     NOT NULL,                  -- harga_satuan x jumlah
   PRIMARY KEY (id),
-  KEY idx_pesanan_sepatu (id_sepatu),
-  CONSTRAINT fk_pesanan_sepatu FOREIGN KEY (id_sepatu)
+  KEY idx_item_pesanan (id_pesanan),
+  KEY idx_item_sepatu (id_sepatu),
+  CONSTRAINT fk_item_pesanan FOREIGN KEY (id_pesanan)
+    REFERENCES pesanan (id) ON DELETE CASCADE,
+  CONSTRAINT fk_item_sepatu FOREIGN KEY (id_sepatu)
     REFERENCES sepatu (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

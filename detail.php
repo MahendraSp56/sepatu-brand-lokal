@@ -1,7 +1,8 @@
 <?php
-// Detail satu sepatu dan form pesanan. Isian form dikirim ke pesan.php dengan metode POST.
+// Detail satu sepatu dan form pilih ukuran. Isian form dikirim ke keranjang-aksi.php dengan metode POST.
 require __DIR__ . "/includes/koneksi.php";
 require __DIR__ . "/includes/fungsi.php";
+require __DIR__ . "/includes/sesi.php";
 
 $id = angka($_GET["id"] ?? "");
 $sepatu = false;
@@ -59,7 +60,8 @@ require __DIR__ . "/includes/header.php";
         <p class="small text-secondary">Pre-order: sepatu dibuat setelah pesanan dikonfirmasi penjual.</p>
       <?php endif; ?>
 
-      <form class="form-pesan" action="pesan.php" method="post" data-harga="<?= $harga ?>">
+      <form class="form-pesan" action="keranjang-aksi.php" method="post" data-harga="<?= $harga ?>">
+        <input type="hidden" name="aksi" value="tambah">
         <input type="hidden" name="id_sepatu" value="<?= (int) $sepatu["id"] ?>">
 
         <fieldset class="mb-3">
@@ -78,24 +80,14 @@ require __DIR__ . "/includes/header.php";
             <label class="form-label" for="jumlah">Jumlah pasang</label>
             <input class="form-control" id="jumlah" name="jumlah" type="number" min="1" max="<?= JUMLAH_MAKS ?>" value="1" required>
           </div>
-          <div class="col-sm-8">
-            <label class="form-label" for="nama">Nama pemesan</label>
-            <input class="form-control" id="nama" name="nama" type="text" maxlength="60" required autocomplete="name">
-          </div>
-          <div class="col-12">
-            <label class="form-label" for="whatsapp">Nomor WhatsApp</label>
-            <input class="form-control" id="whatsapp" name="whatsapp" type="tel" inputmode="numeric"
-                   pattern="[0-9]{10,13}" minlength="10" maxlength="13" required autocomplete="tel" aria-describedby="bantuan-wa">
-            <div id="bantuan-wa" class="form-text">10–13 angka tanpa spasi, misalnya 081234567890.</div>
-          </div>
         </div>
 
         <div class="pratinjau">
-          <span>Perkiraan total</span>
+          <span>Perkiraan subtotal</span>
           <output id="pratinjau-total" for="jumlah" aria-live="polite"><?= rupiah($harga) ?></output>
         </div>
-        <button class="btn btn-kulit btn-lg w-100" type="submit">Pesan sekarang</button>
-        <p class="small text-secondary mt-2 mb-0">Total akhir dihitung ulang oleh server saat pesanan dikirim.</p>
+        <button class="btn btn-kulit btn-lg w-100" type="submit">Masukkan keranjang</button>
+        <p class="small text-secondary mt-2 mb-0">Nama dan nomor WhatsApp diisi di halaman Keranjang. Server menghitung ulang total saat pesanan dikirim.</p>
       </form>
     </div>
   </div>
