@@ -1,0 +1,228 @@
+/* Tampilan Galeri Sepatu Lokal.
+   Bootstrap 5.3 mengatur grid dan komponen dasar; berkas ini memberi warna,
+   huruf, kartu sepatu, penggaris ukuran, dan label kotak sepatu di beranda. */
+
+@font-face {
+  font-family: "Barlow Condensed";
+  src: url("../fonts/barlow-condensed-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  src: url("../fonts/barlow-condensed-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+:root {
+  --gs-kanvas: #eef0ea;      /* latar halaman, warna kain kanvas */
+  --gs-karet: #1e2420;       /* teks dan navigasi, warna sol karet */
+  --gs-kulit: #8a4b2a;       /* tombol dan harga, warna kulit samak */
+  --gs-kulit-gelap: #6f3a1f;
+  --gs-benang: #e0a526;      /* penanda ukuran tersedia, warna benang jahit */
+  --gs-garis: #d5d9cf;       /* garis tepi */
+  --gs-redup: #59625b;       /* teks keterangan */
+  --gs-fokus: #b65700;       /* garis fokus keyboard, sama dengan buku tamu */
+  --gs-judul: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+
+  --bs-body-bg: var(--gs-kanvas);
+  --bs-body-color: var(--gs-karet);
+  --bs-border-color: var(--gs-garis);
+  --bs-link-color: #2b4a7e;
+  --bs-link-color-rgb: 43, 74, 126;
+  --bs-link-hover-color: #1d3459;
+  --bs-link-hover-color-rgb: 29, 52, 89;
+  --bs-secondary-color: var(--gs-redup);
+}
+
+body { min-height: 100vh; display: flex; flex-direction: column; }
+.konten { flex: 1; padding-block: 2.5rem; }
+
+/* Fokus keyboard yang jelas di semua elemen yang bisa dipilih */
+a:focus-visible, button:focus-visible, .btn:focus-visible,
+input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid var(--gs-fokus);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+.form-control:focus, .form-select:focus { border-color: var(--gs-kulit); background-color: #fff; box-shadow: none; }
+/* Kolom isian dan tabel di dalam panel putih tetap putih */
+.form-control, .form-select { background-color: #fff; }
+.nota-tabel { --bs-table-bg: transparent; }
+
+.lewati {
+  position: absolute; left: 12px; top: -48px; z-index: 1000;
+  background: #fff; color: var(--gs-karet); padding: 8px 14px; border-radius: 6px;
+}
+.lewati:focus { top: 12px; }
+
+/* Navigasi */
+.nav-utama { background: var(--gs-karet); }
+.merek { font-family: var(--gs-judul); font-weight: 700; font-size: 1.55rem; letter-spacing: .01em; }
+.nav-utama .nav-link { color: rgba(255, 255, 255, .78); font-weight: 500; }
+.nav-utama .nav-link:hover { color: #fff; }
+.nav-utama .nav-link.active { color: #fff; box-shadow: inset 0 -3px 0 var(--gs-benang); }
+
+/* Judul */
+.hero-judul, .halaman-judul, .blok-judul, .detail-nama {
+  font-family: var(--gs-judul); font-weight: 700; line-height: 1.04; letter-spacing: .005em;
+}
+.hero-judul { font-size: clamp(2.5rem, 5.4vw, 3.9rem); max-width: 15ch; margin-bottom: 1rem; }
+.hero-teks { font-size: 1.125rem; max-width: 46ch; color: #3d4540; margin-bottom: 1.5rem; }
+.halaman-judul { font-size: 2.5rem; margin-bottom: .5rem; }
+.blok { margin-top: 3.5rem; }
+.blok-judul { font-size: 2rem; margin-bottom: 1rem; }
+
+/* Tombol utama */
+.btn-kulit {
+  --bs-btn-bg: var(--gs-kulit); --bs-btn-border-color: var(--gs-kulit); --bs-btn-color: #fff;
+  --bs-btn-hover-bg: var(--gs-kulit-gelap); --bs-btn-hover-border-color: var(--gs-kulit-gelap); --bs-btn-hover-color: #fff;
+  --bs-btn-active-bg: #5c3019; --bs-btn-active-border-color: #5c3019; --bs-btn-active-color: #fff;
+  --bs-btn-disabled-bg: var(--gs-kulit); --bs-btn-disabled-border-color: var(--gs-kulit);
+  font-weight: 600;
+}
+
+/* Label kotak sepatu di beranda: kardus cokelat dengan stiker putih berisi model dan ukuran */
+.label-kotak {
+  display: block; background: #c9a97c; border-radius: 14px; padding: 14px;
+  color: var(--gs-karet); text-decoration: none;
+}
+.label-kotak img { display: block; width: 100%; height: auto; border-radius: 8px; }
+.label-isi { background: #fff; margin-top: 12px; border-radius: 6px; padding: 14px 16px; display: grid; gap: 12px; }
+.label-data { display: grid; grid-template-columns: auto 1fr; column-gap: 16px; row-gap: 2px; margin: 0; align-items: baseline; }
+.label-data dt { font-weight: 500; font-size: .85rem; color: var(--gs-redup); }
+.label-data dd { margin: 0; font-family: var(--gs-judul); font-weight: 600; font-size: 1.2rem; }
+.label-data .label-model { font-weight: 700; font-size: 1.55rem; line-height: 1.1; }
+.label-ukuran {
+  display: grid; grid-template-columns: repeat(12, 1fr);
+  border: 1.5px solid var(--gs-karet); border-radius: 4px; overflow: hidden;
+}
+.label-ukuran span {
+  text-align: center; padding: 4px 0; border-left: 1px solid #c4c8bf;
+  font-family: var(--gs-judul); font-weight: 600; color: #9aa19b;
+}
+.label-ukuran span:first-child { border-left: 0; }
+.label-ukuran .ada { background: var(--gs-karet); color: #fff; border-left-color: #3a423c; }
+
+/* Kotak kategori */
+.kategori-kotak {
+  display: flex; flex-direction: column; gap: 2px; height: 100%;
+  background: #fff; border: 1px solid var(--gs-garis); border-left: 6px solid var(--gs-kulit);
+  border-radius: 8px; padding: 14px 16px; color: var(--gs-karet); text-decoration: none;
+}
+.kategori-kotak:hover { border-color: var(--gs-karet); border-left-color: var(--gs-kulit); }
+.kategori-nama { font-family: var(--gs-judul); font-weight: 700; font-size: 1.5rem; line-height: 1.1; }
+.kategori-jumlah { font-size: .9rem; color: var(--gs-redup); }
+
+/* Kartu sepatu */
+.kartu-sepatu {
+  position: relative; height: 100%; display: flex; flex-direction: column;
+  background: #fff; border: 1px solid var(--gs-garis); border-radius: 10px; overflow: hidden;
+}
+.kartu-sepatu:hover { border-color: #aeb4aa; }
+.kartu-sepatu:focus-within { outline: 3px solid var(--gs-fokus); outline-offset: 2px; }
+.kartu-foto { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; background: #dfe3da; }
+.kartu-isi { display: flex; flex-direction: column; flex: 1; padding: 14px 16px 16px; }
+.kartu-pembuat { margin: 0; font-size: .85rem; color: var(--gs-redup); }
+.kartu-nama { margin: 2px 0 0; font-family: var(--gs-judul); font-weight: 700; font-size: 1.5rem; line-height: 1.1; }
+.kartu-nama a { color: inherit; text-decoration: none; }
+.kartu-nama a:focus-visible { outline: none; }
+.kartu-sepatu:hover .kartu-nama a { text-decoration: underline; text-underline-offset: 3px; }
+.kartu-harga { margin: 4px 0 10px; font-family: var(--gs-judul); font-weight: 600; font-size: 1.3rem; color: var(--gs-kulit); }
+.kartu-bawah { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: auto; font-size: .9rem; }
+.penggaris-mini { display: grid; grid-template-columns: repeat(12, 1fr); gap: 2px; margin-top: 10px; }
+.penggaris-mini span { height: 6px; border-radius: 1px; background: #e1e4dc; }
+.penggaris-mini .ada { background: var(--gs-benang); }
+
+/* Status sepatu */
+.status { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .8rem; font-weight: 600; }
+.status-tersedia { background: #ddefe3; color: #1e5e39; }
+.status-preorder { background: #fbe8c8; color: #7a4500; }
+
+/* Filter kategori di katalog */
+.filter { display: flex; flex-wrap: wrap; gap: 8px; }
+.filter-pil {
+  padding: 6px 14px; border: 1px solid var(--gs-garis); border-radius: 999px;
+  background: #fff; color: var(--gs-karet); font-weight: 500; text-decoration: none;
+}
+.filter-pil:hover { border-color: var(--gs-karet); }
+.filter-pil.aktif { background: var(--gs-karet); border-color: var(--gs-karet); color: #fff; }
+
+/* Halaman detail */
+.breadcrumb { --bs-breadcrumb-divider-color: var(--gs-redup); --bs-breadcrumb-item-active-color: var(--gs-redup); }
+.detail-foto { display: block; width: 100%; height: auto; border: 1px solid var(--gs-garis); border-radius: 12px; }
+.detail-nama { font-size: clamp(2.3rem, 4vw, 3.1rem); margin-bottom: .25rem; }
+.detail-harga { margin-bottom: .5rem; font-family: var(--gs-judul); font-weight: 600; font-size: 2rem; color: var(--gs-kulit); }
+.detail-harga .satuan { font-family: var(--bs-body-font-family); font-size: 1rem; font-weight: 400; color: var(--gs-redup); }
+.form-pesan, .form-sepatu { background: #fff; border: 1px solid var(--gs-garis); border-radius: 12px; padding: 20px; }
+.form-pesan { margin-top: 1rem; }
+.form-label { font-weight: 600; }
+legend.form-label { float: none; font-size: 1rem; }
+
+/* Penggaris ukuran: semua ukuran 35–46, yang tidak tersedia dicoret dan tidak bisa dipilih */
+.penggaris { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+@media (min-width: 576px) { .penggaris { grid-template-columns: repeat(12, 1fr); } }
+.ukuran-chip {
+  display: flex; align-items: center; justify-content: center; height: 44px;
+  border: 1.5px solid var(--gs-karet); border-radius: 6px; background: #fff;
+  font-family: var(--gs-judul); font-weight: 600; font-size: 1.2rem; cursor: pointer; user-select: none;
+}
+.btn-check:checked + .ukuran-chip { background: var(--gs-kulit); border-color: var(--gs-kulit); color: #fff; }
+.btn-check:focus-visible + .ukuran-chip { outline: 3px solid var(--gs-fokus); outline-offset: 2px; }
+.btn-check:disabled + .ukuran-chip {
+  border-color: var(--gs-garis); color: #a3a9a2; cursor: not-allowed; text-decoration: line-through;
+  background: repeating-linear-gradient(135deg, #f4f5f1 0 6px, #eceee8 6px 12px);
+}
+
+.pratinjau {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+  margin: 1.25rem 0 .75rem; padding-top: 1rem; border-top: 1px dashed var(--gs-garis);
+}
+.pratinjau output { font-family: var(--gs-judul); font-weight: 700; font-size: 1.7rem; }
+
+/* Langkah memesan: berurutan, jadi diberi nomor */
+.langkah { list-style: none; counter-reset: langkah; padding: 0; margin: 0; display: grid; gap: 12px; }
+@media (min-width: 768px) { .langkah { grid-template-columns: repeat(3, 1fr); } }
+.langkah li {
+  counter-increment: langkah; position: relative;
+  background: #fff; border: 1px solid var(--gs-garis); border-radius: 10px; padding: 16px 16px 16px 60px;
+}
+.langkah li::before {
+  content: counter(langkah); position: absolute; left: 18px; top: 8px;
+  font-family: var(--gs-judul); font-weight: 700; font-size: 2.3rem; color: var(--gs-kulit);
+}
+
+/* Nota dan pesan galat */
+.nota { max-width: 640px; margin: 0 auto; background: #fff; border: 1px solid var(--gs-garis); border-radius: 12px; padding: 24px; }
+.nota-status { display: inline-block; margin-bottom: .5rem; padding: 2px 10px; border-radius: 999px; background: #ddefe3; color: #1e5e39; font-weight: 600; }
+.nota-tabel th { width: 40%; font-weight: 500; color: var(--gs-redup); }
+.nota-total th, .nota-total td { border-bottom: 0; font-family: var(--gs-judul); font-weight: 700; font-size: 1.45rem; color: var(--gs-karet); }
+.daftar-galat li { margin-bottom: 4px; }
+
+/* Halaman pengelola */
+.nav-pengelola { gap: 6px; }
+.nav-pengelola .nav-link { color: var(--gs-karet); border: 1px solid var(--gs-garis); background: #fff; }
+.nav-pengelola .nav-link.active { background: var(--gs-karet); border-color: var(--gs-karet); color: #fff; }
+.tabel-wadah { background: #fff; border: 1px solid var(--gs-garis); border-radius: 10px; }
+.tabel-wadah .table { --bs-table-bg: transparent; }
+.tabel-wadah th { font-weight: 600; white-space: nowrap; }
+.thumb { width: 72px; height: 54px; object-fit: cover; border: 1px solid var(--gs-garis); border-radius: 6px; }
+.pratinjau-foto { display: block; max-width: 240px; width: 100%; margin-top: 10px; border: 1px solid var(--gs-garis); border-radius: 8px; }
+.pratinjau-foto[hidden] { display: none; }
+
+.kosong { padding: 24px; text-align: center; background: #fff; border: 1px dashed #b9beb4; border-radius: 10px; }
+
+/* Kaki halaman */
+.kaki { margin-top: 4rem; padding: 28px 0; background: var(--gs-karet); color: rgba(255, 255, 255, .75); font-size: .9rem; }
+.kaki-merek { margin-bottom: .25rem; font-family: var(--gs-judul); font-weight: 700; font-size: 1.35rem; color: #fff; }
+
+@media (max-width: 575.98px) {
+  .konten { padding-block: 1.5rem; }
+  .halaman-judul { font-size: 2.1rem; }
+  .form-pesan, .form-sepatu, .nota { padding: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; transition: none !important; }
+}
