@@ -211,6 +211,8 @@ legend.form-label { float: none; font-size: 1rem; }
 .pratinjau-foto { display: block; max-width: 240px; width: 100%; margin-top: 10px; border: 1px solid var(--gs-garis); border-radius: 8px; }
 .pratinjau-foto[hidden] { display: none; }
 
+.form-masuk { max-width: 440px; margin: 0 auto; }
+
 .kosong { padding: 24px; text-align: center; background: #fff; border: 1px dashed #b9beb4; border-radius: 10px; }
 
 /* Kaki halaman */

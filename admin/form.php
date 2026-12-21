@@ -3,6 +3,8 @@
 // Tanpa ?id= berarti tambah; dengan ?id= berarti ubah.
 require __DIR__ . "/../includes/koneksi.php";
 require __DIR__ . "/../includes/fungsi.php";
+require __DIR__ . "/../includes/sesi.php";
+wajibMasuk();
 
 $errors = [];
 $sepatuLama = null;

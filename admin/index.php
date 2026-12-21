@@ -2,6 +2,8 @@
 // Halaman pengelola: daftar semua sepatu dengan tombol tambah, ubah, dan hapus.
 require __DIR__ . "/../includes/koneksi.php";
 require __DIR__ . "/../includes/fungsi.php";
+require __DIR__ . "/../includes/sesi.php";
+wajibMasuk();
 
 $daftar = $db->query("SELECT * FROM sepatu ORDER BY dibuat_pada DESC, id DESC")->fetchAll();
 

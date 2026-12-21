@@ -2,6 +2,8 @@
 // Daftar pesanan masuk. Pengelola bisa mengubah status atau menghapus pesanan.
 require __DIR__ . "/../includes/koneksi.php";
 require __DIR__ . "/../includes/fungsi.php";
+require __DIR__ . "/../includes/sesi.php";
+wajibMasuk();
 
 $daftar = $db->query("SELECT * FROM pesanan ORDER BY dibuat_pada DESC, id DESC")->fetchAll();
 $nilaiTotal = array_sum(array_map("intval", array_column($daftar, "total")));

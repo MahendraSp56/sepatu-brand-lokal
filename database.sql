@@ -9,6 +9,20 @@ USE galeri_sepatu;
 
 DROP TABLE IF EXISTS pesanan;
 DROP TABLE IF EXISTS sepatu;
+DROP TABLE IF EXISTS pengguna;
+
+-- Akun pengelola. Password disimpan sebagai hash dari password_hash(), bukan teks aslinya.
+CREATE TABLE pengguna (
+  id            INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  username      VARCHAR(30)  NOT NULL,
+  password_hash VARCHAR(255) NOT NULL,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_pengguna_username (username)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Akun bawaan untuk demo: username admin, password galeri123.
+INSERT INTO pengguna (username, password_hash) VALUES
+('admin', '$2y$10$X7TxrJf1Pcm7hsbSC/.mm.uzzpWOg/8615fiU/QnixCECAZ2dmJ8a');
 
 -- Satu baris = satu model sepatu yang dijual.
 CREATE TABLE sepatu (

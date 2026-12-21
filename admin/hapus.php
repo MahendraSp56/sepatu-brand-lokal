@@ -2,6 +2,8 @@
 // Menghapus satu sepatu beserta fotonya. Hanya menerima POST dari tombol Hapus.
 require __DIR__ . "/../includes/koneksi.php";
 require __DIR__ . "/../includes/fungsi.php";
+require __DIR__ . "/../includes/sesi.php";
+wajibMasuk();
 
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     header("Allow: POST");
