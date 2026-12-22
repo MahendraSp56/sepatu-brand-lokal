@@ -37,10 +37,10 @@ HTML5, CSS (Bootstrap 5.3.9 dan `style.css`), JavaScript, PHP 8 dengan PDO dan s
 
 ## Cara menjalankan (XAMPP)
 
-1. Salin folder `galeri-sepatu` ke `C:\xampp\htdocs\`.
+1. Di Command Prompt, jalankan `cd C:\xampp\htdocs`, lalu `git clone https://github.com/MahendraSp56/sepatu-brand-lokal.git`. Tanpa git, unduh ZIP dari GitHub dan ekstrak ke `C:\xampp\htdocs\sepatu-brand-lokal`.
 2. Buka XAMPP Control Panel, lalu klik **Start** pada Apache dan MySQL.
 3. Buka `http://localhost/phpmyadmin`, pilih tab **Import**, pilih `database.sql`, lalu klik **Import**. Database `galeri_sepatu` dibuat bersama 6 sepatu contoh (17 warna), satu akun pengelola, dan satu akun pembeli contoh.
-4. Buka **`http://localhost/galeri-sepatu/`**.
+4. Buka **`http://localhost/sepatu-brand-lokal/`**.
 5. Untuk halaman Pengelola, klik ikon roda gigi di menu, lalu **Masuk pengelola**. Username **admin**, password **galeri123**.
 6. Untuk mencoba akun pembeli, klik **Masuk** di menu. Email **rani@example.com**, password **pembeli123**. Akun baru juga bisa dibuat lewat **Daftar**.
 7. Jika user atau password MySQL berbeda dari bawaan XAMPP (`root` tanpa password), ubah `includes/koneksi.php`.
@@ -67,7 +67,7 @@ Status lain: **422** jika ada aturan yang dilanggar (disertai daftar perbaikan),
 ## Struktur folder
 
 ```
-galeri-sepatu/
+sepatu-brand-lokal/
 ├── index.php               Beranda
 ├── katalog.php             Galeri kartu sepatu dan filter kategori (?kategori=)
 ├── detail.php              Detail sepatu dan form pilih ukuran (POST ke keranjang-aksi.php)
@@ -181,7 +181,7 @@ galeri-sepatu/
 
 ## Hasil uji
 
-Lingkungan uji: PHP 8.3.6 built-in server, MariaDB 10.11, dan Google Chrome headless (Linux), 22 Desember 2026. Semua 30 uji antarmuka, 25 uji fitur baru (warna, akun, pengaturan, kaki halaman), dan 7 uji permintaan langsung lolos. Versi ini belum dijalankan di XAMPP laptop, jadi impor ulang `database.sql`, lalu ulangi empat kasus lembar bimbingan di XAMPP sebelum demo dan catat hasilnya di lembar.
+Lingkungan uji: PHP 8.3.6 built-in server, MariaDB 10.11, dan Google Chrome headless (Linux), 22 Desember 2026. Semua 30 uji antarmuka, 25 uji fitur baru (warna, akun, pengaturan, kaki halaman), dan 7 uji permintaan langsung lolos. Versi ini juga sudah berjalan di XAMPP laptop. Sebelum demo, impor ulang `database.sql`, lalu ulangi empat kasus lembar bimbingan di XAMPP dan catat hasilnya di lembar.
 
 **Kasus di lembar bimbingan**
 
