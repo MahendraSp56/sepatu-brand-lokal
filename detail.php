@@ -1,5 +1,6 @@
 <?php
-// Detail satu sepatu dan form pilih ukuran. Isian form dikirim ke keranjang-aksi.php dengan metode POST.
+// Detail satu sepatu dan form pilih warna serta ukuran. Isian form dikirim ke keranjang-aksi.php dengan metode POST.
+// Warna awal bisa dipilih lewat alamat, misalnya detail.php?id=1&warna=2. Tanpa ?warna= yang tampil warna utama.
 require __DIR__ . "/includes/koneksi.php";
 require __DIR__ . "/includes/fungsi.php";
 require __DIR__ . "/includes/sesi.php";
@@ -20,7 +21,7 @@ if (!$sepatu) {
     ?>
     <div class="container">
       <h1 class="halaman-judul">Sepatu tidak ditemukan</h1>
-      <p>Sepatu ini mungkin sudah dihapus pengelola.</p>
+      <p>Sepatu ini mungkin sudah tidak dijual.</p>
       <a class="btn btn-kulit" href="katalog.php">Kembali ke katalog</a>
     </div>
     <?php
@@ -28,9 +29,20 @@ if (!$sepatu) {
     exit;
 }
 
+$pilihanWarna = daftarWarna($sepatu, warnaLainUntuk($db, [$sepatu["id"]])[(int) $sepatu["id"]] ?? []);
+$warnaDipilih = $pilihanWarna[0];
+$idWarnaAlamat = angka($_GET["warna"] ?? "");
+foreach ($pilihanWarna as $w) {
+    if ($w["id"] === $idWarnaAlamat) {
+        $warnaDipilih = $w;
+    }
+}
+
 $min = (int) $sepatu["ukuran_min"];
 $maks = (int) $sepatu["ukuran_maks"];
 $harga = (int) $sepatu["harga"];
+// Ukuran favorit dari halaman Pengaturan langsung terpilih jika tersedia untuk sepatu ini.
+$ukuranFavorit = pengaturan()["ukuran_favorit"];
 $judul = $sepatu["nama"];
 require __DIR__ . "/includes/header.php";
 ?>
@@ -45,7 +57,8 @@ require __DIR__ . "/includes/header.php";
 
   <div class="row g-4 g-lg-5">
     <div class="col-lg-6">
-      <img class="detail-foto" src="uploads/<?= e($sepatu["foto"]) ?>" alt="<?= e($sepatu["nama"]) ?>" width="800" height="600">
+      <img id="foto-sepatu" class="detail-foto" src="uploads/<?= e($warnaDipilih["foto"]) ?>"
+           alt="<?= e($sepatu["nama"] . " warna " . $warnaDipilih["nama"]) ?>" width="800" height="600">
     </div>
 
     <div class="col-lg-6">
@@ -65,14 +78,32 @@ require __DIR__ . "/includes/header.php";
         <input type="hidden" name="id_sepatu" value="<?= (int) $sepatu["id"] ?>">
 
         <fieldset class="mb-3">
+          <legend class="form-label">Warna: <span id="nama-warna" class="fw-normal"><?= e($warnaDipilih["nama"]) ?></span></legend>
+          <div class="pilihan-warna">
+            <?php foreach ($pilihanWarna as $w): ?>
+              <input class="btn-check" type="radio" name="id_warna" id="warna-<?= $w["id"] ?>" value="<?= $w["id"] ?>"
+                     data-foto="uploads/<?= e($w["foto"]) ?>" data-nama="<?= e($w["nama"]) ?>"
+                     <?= $w["id"] === $warnaDipilih["id"] ? "checked" : "" ?> required>
+              <label class="warna-chip" for="warna-<?= $w["id"] ?>">
+                <span class="warna-bulat" style="--warna: <?= e($w["kode_hex"]) ?>" aria-hidden="true"></span><?= e($w["nama"]) ?>
+              </label>
+            <?php endforeach; ?>
+          </div>
+        </fieldset>
+
+        <fieldset class="mb-3">
           <legend class="form-label">Ukuran <span class="text-secondary fw-normal">(tersedia <?= e(teksUkuran($sepatu)) ?>)</span></legend>
           <div class="penggaris">
             <?php for ($u = UKURAN_TERKECIL; $u <= UKURAN_TERBESAR; $u++): ?>
               <?php $ada = $u >= $min && $u <= $maks; ?>
-              <input class="btn-check" type="radio" name="ukuran" id="ukuran-<?= $u ?>" value="<?= $u ?>" <?= $ada ? "required" : "disabled" ?>>
+              <input class="btn-check" type="radio" name="ukuran" id="ukuran-<?= $u ?>" value="<?= $u ?>"
+                     <?= $ada ? "required" : "disabled" ?><?= $ada && $u === $ukuranFavorit ? " checked" : "" ?>>
               <label class="ukuran-chip" for="ukuran-<?= $u ?>"><?= $u ?></label>
             <?php endfor; ?>
           </div>
+          <?php if ($ukuranFavorit >= $min && $ukuranFavorit <= $maks): ?>
+            <p class="small text-secondary mt-2 mb-0">Ukuran <?= $ukuranFavorit ?> terpilih dari ukuran favorit di Pengaturan.</p>
+          <?php endif; ?>
         </fieldset>
 
         <div class="row g-3">

@@ -6,6 +6,7 @@ require __DIR__ . "/includes/sesi.php";
 
 $terbaru = $db->query("SELECT * FROM sepatu ORDER BY dibuat_pada DESC, id DESC LIMIT 4")->fetchAll();
 $unggulan = $terbaru[0] ?? null;
+$warnaSepatu = warnaLainUntuk($db, array_column($terbaru, "id"));
 
 // Jumlah model per kategori untuk kotak kategori.
 $jumlahKategori = array_fill_keys(KATEGORI, 0);
@@ -23,12 +24,16 @@ require __DIR__ . "/includes/header.php";
   <div class="row g-4 g-lg-5 align-items-center">
     <div class="col-lg-6">
       <h1 class="hero-judul">Sepatu buatan perajin lokal, dijual langsung dari bengkelnya.</h1>
-      <p class="hero-teks">Pilih model, cek ukuran yang tersedia, lalu kirim pesanan. Penjual menghubungi Anda lewat WhatsApp untuk konfirmasi dan pembayaran.</p>
+      <p class="hero-teks">Pilih model dan warna, cek ukuran yang tersedia, lalu kirim pesanan. Penjual menghubungi Anda lewat WhatsApp untuk konfirmasi dan pembayaran.</p>
       <a class="btn btn-kulit btn-lg" href="katalog.php">Lihat katalog</a>
     </div>
     <div class="col-lg-6">
       <?php if ($unggulan): ?>
-        <?php $min = (int) $unggulan["ukuran_min"]; $maks = (int) $unggulan["ukuran_maks"]; ?>
+        <?php
+        $min = (int) $unggulan["ukuran_min"];
+        $maks = (int) $unggulan["ukuran_maks"];
+        $warnaUnggulan = daftarWarna($unggulan, $warnaSepatu[(int) $unggulan["id"]] ?? []);
+        ?>
         <a class="label-kotak" href="detail.php?id=<?= (int) $unggulan["id"] ?>">
           <img src="uploads/<?= e($unggulan["foto"]) ?>" alt="<?= e($unggulan["nama"]) ?>" width="800" height="600">
           <div class="label-isi">
@@ -36,6 +41,7 @@ require __DIR__ . "/includes/header.php";
               <dt>Model</dt><dd class="label-model"><?= e($unggulan["nama"]) ?></dd>
               <dt>Pembuat</dt><dd><?= e($unggulan["pembuat"]) ?></dd>
               <dt>Harga</dt><dd><?= rupiah((int) $unggulan["harga"]) ?></dd>
+              <dt>Warna</dt><dd><?= e(implode(", ", array_column($warnaUnggulan, "nama"))) ?></dd>
             </dl>
             <div class="label-ukuran" aria-label="Ukuran tersedia <?= e(teksUkuran($unggulan)) ?>">
               <?php for ($u = UKURAN_TERKECIL; $u <= UKURAN_TERBESAR; $u++): ?>
@@ -45,7 +51,7 @@ require __DIR__ . "/includes/header.php";
           </div>
         </a>
       <?php else: ?>
-        <div class="kosong">Belum ada sepatu. Pengelola bisa menambahkannya di halaman Pengelola.</div>
+        <div class="kosong">Belum ada sepatu di galeri. Koleksi baru segera hadir.</div>
       <?php endif; ?>
     </div>
   </div>
@@ -82,8 +88,8 @@ require __DIR__ . "/includes/header.php";
 <section class="container blok">
   <h2 class="blok-judul">Cara memesan</h2>
   <ol class="langkah">
-    <li><strong>Pilih sepatu dan ukuran.</strong> Hanya ukuran yang tersedia untuk model itu yang bisa dimasukkan ke keranjang.</li>
-    <li><strong>Buka keranjang.</strong> Atur jumlah tiap sepatu, lalu isi nama dan nomor WhatsApp.</li>
+    <li><strong>Pilih warna dan ukuran.</strong> Foto berganti sesuai warna yang dipilih, dan hanya ukuran yang tersedia yang bisa dimasukkan ke keranjang.</li>
+    <li><strong>Buka keranjang.</strong> Atur jumlah tiap sepatu, lalu isi nama dan nomor WhatsApp. Jika sudah masuk ke akun, data ini terisi otomatis.</li>
     <li><strong>Tunggu kabar dari penjual.</strong> Penjual menghubungi lewat WhatsApp untuk pembayaran dan pengiriman.</li>
   </ol>
 </section>
